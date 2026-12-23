@@ -931,6 +931,7 @@ def main(argv: list[str] | None = None) -> int:
     ensure_engine()
 
     t0 = time.time()
+    print(f"[i] início: {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(t0))}", file=sys.stderr)
     tmpdir = tempfile.mkdtemp(prefix="voz_")
     try:
         wav = Path(tmpdir) / (audio.stem + ".16k.wav")
@@ -968,7 +969,8 @@ def main(argv: list[str] | None = None) -> int:
         if not opts.keep_wav:
             shutil.rmtree(tmpdir, ignore_errors=True)
 
-    dur = time.time() - t0
+    t1 = time.time()
+    dur = t1 - t0
     total_speech = segments[-1]["end"] if segments else 0.0
     print(
         f"\n[ok] {len(segments)} segmentos"
@@ -978,6 +980,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     for p in written:
         print(f"[ok] {p}", file=sys.stderr)
+    print(
+        f"[i] fim: {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(t1))} "
+        f"(tempo total: {fmt_short(dur)})",
+        file=sys.stderr,
+    )
     return 0
 
 
