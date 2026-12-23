@@ -887,6 +887,10 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--chunk", type=int, default=CHUNK_SEC, metavar="SEG",
                    help=f"fatia o áudio em trechos de N s p/ conter loops de repetição "
                         f"(padrão: {CHUNK_SEC}; 0 desativa).")
+    g.add_argument("--first-chunk", action="store_true",
+                   help="processa apenas o 1º trecho (--chunk), incluindo transcrição e "
+                        "diarização. Útil p/ identificar falantes e definir --speaker-names "
+                        "antes de rodar o áudio inteiro.")
     g.add_argument("--max-repeat", type=int, default=MAX_REPEAT_RUN, metavar="N",
                    help=f"nº de segmentos idênticos consecutivos que dispara "
                         f"re-transcrição do trecho (padrão: {MAX_REPEAT_RUN}).")
@@ -939,6 +943,24 @@ def main(argv: list[str] | None = None) -> int:
             print("[i] pulando filtros de voz (só resample 16 kHz mono).", file=sys.stderr)
         preprocess_audio(audio, wav, normalize=opts.normalize, filters=not opts.no_preprocess)
         print(f"[i] áudio pronto: {wav.name}", file=sys.stderr)
+
+        if opts.first_chunk:
+            total = wav_duration(wav)
+            if opts.chunk and opts.chunk > 0 and opts.chunk < total - 0.05:
+                first_wav = Path(tmpdir) / (audio.stem + ".chunk1.16k.wav")
+                slice_wav(wav, 0.0, opts.chunk, first_wav)
+                wav = first_wav
+                print(
+                    f"[i] --first-chunk ativo: processando apenas [0s..{fmt_short(opts.chunk)}] "
+                    f"de {fmt_short(total)}.",
+                    file=sys.stderr,
+                )
+            else:
+                print(
+                    f"[i] --first-chunk ativo: áudio ({fmt_short(total)}) menor ou igual a "
+                    f"--chunk ({opts.chunk}s); processando inteiro.",
+                    file=sys.stderr,
+                )
 
         print(f"[i] transcrevendo ({audio.name}, idioma={opts.language})...", file=sys.stderr)
         segments = transcribe_file(wav, opts.model_resolved, opts)

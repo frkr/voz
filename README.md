@@ -41,6 +41,9 @@ venv/bin/pip install pywhispercpp sherpa-onnx numpy
 ./transcrever.py podcast.m4a --diarize --num-speakers 4 \
   --speaker-names "Felipe,Flávio,Camanzi,Boris"
 
+# Descobrir falantes rápido processando só o 1º trecho (antes de rodar tudo)
+./transcrever.py podcast.m4a --diarize --num-speakers 4 --first-chunk -o preview --overwrite
+
 # Idioma explícito e timestamps por palavra
 ./transcrever.py aula.mp4 -l pt --words
 
@@ -58,6 +61,46 @@ Para ver todas as opções:
 ./transcrever.py --help
 ```
 
+## Fluxo recomendado para reuniões
+
+### 1. Detectar os participantes (só o 1º trecho)
+
+Informe quantas pessoas participaram e rode apenas o primeiro bloco para ver a ordem em que cada uma fala (`Falante 1`, `Falante 2`, ...):
+
+```bash
+./transcrever.py reuniao.m4a --diarize --num-speakers 4 --first-chunk \
+  -o preview --overwrite
+```
+
+Abra `preview.txt` e anote o nome real de cada falante na ordem da 1ª fala. Se quiser um trecho mais curto, ajuste `--chunk` (ex.: `--chunk 300` para 5 minutos).
+
+### 2. Transcrever a reunião inteira com os nomes
+
+Agora rode o áudio completo passando a lista de nomes na mesma ordem:
+
+```bash
+./transcrever.py reuniao.m4a --diarize --num-speakers 4 \
+  --speaker-names "Ana,Bruno,Carla,Diego" --overwrite
+```
+
+### 3. Melhorar jargões e nomes próprios com `--initial-prompt`
+
+Crie um arquivo `jargoes.txt` com siglas, termos técnicos e nomes que o Whisper costuma errar. Exemplo de `jargoes.txt`:
+
+```text
+Reunião semanal de engenharia com Ana, Bruno, Carla e Diego.
+Projeto: Portal do Cliente (ACME Corp).
+Termos frequentes: deploy, pipeline, CI/CD, webhook, Kubernetes, Terraform, Postgres, Redis, SLA, SLO, sprint, KPI, backlog, PR, release.
+```
+
+Depois passe esse arquivo com `@`:
+
+```bash
+./transcrever.py reuniao.m4a --diarize --num-speakers 4 \
+  --speaker-names "Ana,Bruno,Carla,Diego" \
+  --initial-prompt @jargoes.txt --normalize --overwrite
+```
+
 ## Opções principais
 
 | Opção | Descrição |
@@ -73,6 +116,7 @@ Para ver todas as opções:
 | `--overwrite` | Sobrescreve arquivos de saída existentes |
 | `--no-timestamps` | Remove `[início - fim]` no `.txt` |
 | `--chunk SEG` | Tamanho dos blocos do anti-loop em segundos (padrão: `600`) |
+| `--first-chunk` | Processa apenas o 1º trecho (`--chunk`), incluindo diarização (bom para identificar falantes rápido) |
 | `-q, --quiet` | Oculta o log de segmentos no `stderr` |
 
 ## Variáveis de ambiente
