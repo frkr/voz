@@ -1,5 +1,7 @@
 # voz
 
+<a href="https://www.aihonestybadge.com" target="_blank" rel="noopener"><img src="https://www.aihonestybadge.com/badges/ai-generated-small.svg" alt="AI Generated" height="20"></a>
+
 CLI em Python para transcrever áudio e vídeo com **Whisper large-v3** (via `whisper.cpp`/Metal), **identificação de falantes** (diarização) e **proteção contra loops de repetição**.
 
 ## Recursos
